@@ -378,6 +378,7 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 .wc:before{content:"";position:absolute;top:-16px;inset-inline-start:-1px;width:104px;height:16px;background:var(--line);clip-path:polygon(0 100%,8% 0,80% 0,100% 100%);transition:background .3s}
 .wc:hover:not(.empty):before{background:var(--ac)}
 .gal{columns:3 280px;column-gap:16px}
+.gal .gv{margin:0 0 16px;break-inside:avoid}
 .gi{display:block;width:100%;margin:0 0 16px;padding:0;border:1px solid var(--line);background:var(--soft);cursor:zoom-in;break-inside:avoid;overflow:hidden}
 .gi img{width:100%;display:block;transition:transform .5s,opacity .3s}
 .gi:hover img{transform:scale(1.03)}
@@ -414,8 +415,9 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 .gal .gi img{width:100%;display:block}
 
 /* ---------- linked videos (YouTube / Facebook / Vimeo / Instagram) ---------- */
-.gi.gvl{position:relative;aspect-ratio:16/9;background:#0d0d0d;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.gvl img{width:100%;height:100%;object-fit:cover;opacity:.92}
+.gvl{position:relative;display:block;width:100%;margin:0;padding:0;border:0;background:#0d0d0d;cursor:pointer;overflow:hidden;line-height:0;text-decoration:none}
+.gvl img{width:100%;height:auto;display:block}
+.gvl.noph{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;line-height:normal}
 .gvl-ph{position:absolute;inset:0;background:linear-gradient(135deg,var(--ac),#101010 88%)}
 .gvl-play{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.93);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .gvl-play:after{content:"";position:absolute;top:20px;left:25px;border-left:18px solid #111;border-top:12px solid transparent;border-bottom:12px solid transparent}
@@ -709,8 +711,10 @@ function brandView(b){
   let n=-1;
   const html=items.map(x=>{
     if(x.video)return `<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`;
-    if(!x.embed)return `<a class="gi gvl" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}"><span class="gvl-ph" aria-hidden="true"></span><span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(x.kind)}</span>${L(x.title)?`<span class="gvl-cap">${esc(L(x.title))}</span>`:''}</a>`;
-    if(x.embed)return `<button type="button" class="gi gvl" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${x.poster?`<img src="${x.poster}" alt="" loading="lazy">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(x.kind)}</span>${L(x.title)?`<span class="gvl-cap">${esc(L(x.title))}</span>`:''}</button>`;
+    const inner=x=>`${(x.cover||x.poster)?`<img src="${esc(x.cover||x.poster)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(x.kind)}</span>`;
+    const cap=x=>L(x.title)?`<figcaption>${esc(L(x.title))}</figcaption>`:'';
+    if(!x.embed)return `<figure class="gv"><a class="gvl${(x.cover||x.poster)?'':' noph'}" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</a>${cap(x)}</figure>`;
+    if(x.embed)return `<figure class="gv"><button type="button" class="gvl${(x.cover||x.poster)?'':' noph'}" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</button>${cap(x)}</figure>`;
     return `<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`;
   }).join('');
   return `<div class="w-hero">
@@ -798,23 +802,23 @@ function vinfo(url){
     else if(u.searchParams.get('v')){id=u.searchParams.get('v')}
     else{m=u.pathname.match(/\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/);if(m)id=m[1]}
     if(!id)return null;
-    return {kind:'youtube',src:url,embed:'https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1',poster:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',vertical:false};
+    return {cid:id,kind:'youtube',src:url,embed:'https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1',poster:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',vertical:false};
   }
   if(h==='facebook.com'||h==='m.facebook.com'||h==='web.facebook.com'||h==='fb.watch'||h==='fb.com'){
     let canon=url;
     m=u.pathname.match(/\/reel\/(\d+)/);
     if(m){canon='https://www.facebook.com/reel/'+m[1]+'/';}
-    return {kind:'facebook',src:canon,embed:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(canon)+'&show_text=false&autoplay=true&width=560',vertical:!!m};
+    return {cid:(m?m[1]:''),kind:'facebook',src:canon,embed:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(canon)+'&show_text=false&autoplay=true&width=560',vertical:!!m};
   }
   if(h==='vimeo.com'||h==='player.vimeo.com'){
     m=u.pathname.match(/(\d{5,})/);
     if(!m)return null;
-    return {kind:'vimeo',src:url,embed:'https://player.vimeo.com/video/'+m[1]+'?autoplay=1',vertical:false};
+    return {cid:m[1],kind:'vimeo',src:url,embed:'https://player.vimeo.com/video/'+m[1]+'?autoplay=1',vertical:false};
   }
   if(h==='instagram.com'||h==='instagr.am'){
     m=u.pathname.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
     if(!m)return null;
-    return {kind:'instagram',src:url,embed:'https://www.instagram.com/'+(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/embed',vertical:true};
+    return {cid:m[2],kind:'instagram',src:url,embed:'https://www.instagram.com/'+(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/embed',vertical:true};
   }
   return {kind:'link',src:url,vertical:false};
 }
@@ -833,6 +837,7 @@ function loadLinks(){
         if(it.label)v.title=it.label;
         if(it.external){delete v.embed;delete v.poster}
         if(!v.src&&!v.embed)return;
+        if(v.cid)v.cover='media/'+o.id+'/covers/'+encodeURIComponent(v.cid)+'.jpg';
         out.push(v);
       });
       linkMap[o.id]=out;
@@ -862,6 +867,7 @@ function buildGallery(paths){
   const buckets={};
   paths.forEach(function(p){
     if(p.indexOf('media/')!==0)return;
+    if(p.indexOf('/covers/')!==-1)return;
     const seg=p.slice(6).split('/').filter(Boolean);
     if(seg.length<2)return;
     const id=seg[0];

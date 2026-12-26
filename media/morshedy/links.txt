@@ -7,17 +7,19 @@
 # عايز اسم يظهر تحت الفيديو؟ اكتبه بعد اللينك وبعده علامة |
 # مثال:
 # https://www.youtube.com/watch?v=XXXXXXXXXXX | ريل عروض رمضان
+# عايز صورة غلاف للكارت؟ حط صورة في فولدر covers اللي جوه فولدر البراند
+# بنفس رقم الفيديو: covers/1234567890.jpg
 # لو فيديو فيسبوك رافض يشتغل جوه الموقع (بيظهر Unavailable)، حط > قبل اللينك
 # وهو هيفتح على فيسبوك في تاب جديد بدل ما يشتغل جوه الصفحة:
 # > https://www.facebook.com/reel/123456789/
 # أي سطر بيبدأ بـ # مش بيتحسب، وسيبه زي ما هو لو مش عايز تضيف حاجة.
 
-> https://www.facebook.com/reel/2197026271170703/ | ريل أطقم بورسلين
-https://www.facebook.com/reel/1409327387220604/
-https://www.facebook.com/reel/2391563684985203/
-https://www.facebook.com/reel/1555276889155107/
-https://www.facebook.com/reel/1793941698631123/
-https://www.facebook.com/reel/988482014281724/
-> https://www.facebook.com/reel/2279505316160074/
-> https://www.facebook.com/reel/4536176789997415/
-https://www.facebook.com/reel/2147664986182350/
+> https://www.facebook.com/reel/2197026271170703/ | أطقم عشاء بورسلين
+https://www.facebook.com/reel/1409327387220604/ | أطقم حلل استانلس زينوكس
+https://www.facebook.com/reel/2391563684985203/ | جولة في فرع المرشدي
+https://www.facebook.com/reel/1555276889155107/ | أطقم صيني
+https://www.facebook.com/reel/1793941698631123/ | طبق فاكهة وطقم كؤوس
+https://www.facebook.com/reel/988482014281724/ | جلسات وترابيزات — كرنفال 50%
+> https://www.facebook.com/reel/2279505316160074/ | كنب وانتريهات — كرنفال 50%
+> https://www.facebook.com/reel/4536176789997415/ | مراوح وأجهزة كهربائية
+https://www.facebook.com/reel/2147664986182350/ | كريستال ونجف
