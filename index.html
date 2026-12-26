@@ -406,6 +406,12 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 @keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(max-width:700px){.ticker-set span{font-size:14px}.ticker-track{animation-duration:45s}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
+
+/* mixed photo+video gallery inside a brand */
+.gal .gv{margin:0 0 16px;break-inside:avoid}
+.gal .gv video{width:100%;display:block;background:#000}
+.gal .gv figcaption{font-size:13px;padding:10px 12px;border-top:1px solid var(--line);opacity:.85}
+.gal .gi img{width:100%;display:block}
 </style>
 </head>
 <body>
@@ -626,9 +632,7 @@ const CATS=['graphic','print','video','photo','videography'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const nWorks=(b,k)=>(b.works[k]||[]).reduce((n,p)=>n+(p.video?1:(p.imgs||[]).length),0);
-const total=b=>CATS.reduce((n,k)=>n+nWorks(b,k),0);
-const cover=p=>p.poster||(p.imgs&&p.imgs[0])||'';
+const total=b=>(b.gallery||[]).length;
 const countLabel=n=>n+' '+tr(n===1?'work1':'works');
 
 /* ---------- brand wall ---------- */
@@ -648,7 +652,7 @@ function renderBrands(){
 
 /* ---------- world ---------- */
 const world=$('world'),wBody=$('wBody');
-let cur={brand:null,cat:null};
+let cur={brand:null};
 const brandById=id=>BRANDS.find(b=>b.id===id);
 
 function setTheme(b){
@@ -658,7 +662,7 @@ function setTheme(b){
 }
 function openWorld(id,ev){
   const b=brandById(id);if(!b)return;
-  cur={brand:id,cat:null};setTheme(b);
+  cur={brand:id};setTheme(b);
   let x=window.innerWidth/2,y=window.innerHeight/2;
   if(ev&&ev.clientX!=null&&(ev.clientX||ev.clientY)){x=ev.clientX;y=ev.clientY}
   else if(ev&&ev.currentTarget){const r=ev.currentTarget.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
@@ -669,63 +673,36 @@ function openWorld(id,ev){
 }
 function closeWorld(){
   world.classList.remove('on');world.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock');
-  cur={brand:null,cat:null};
+  cur={brand:null};
 }
-function swap(){wBody.classList.remove('in');void wBody.offsetWidth;wBody.classList.add('in');world.scrollTop=0}
-function go(cat){cur.cat=cat;render();swap()}
+let lbList=[],lbIdx=0;
 
 function render(){
   const b=brandById(cur.brand);if(!b)return;
-  $('wBack').textContent=cur.cat?tr('back_brand')+' '+L(b.name):tr('wback');
-  $('wBack').onclick=()=>cur.cat?go(null):closeWorld();
-  $('wCrumb').innerHTML=`<img src="${b.logo.src}" alt="" class="wc-logo" style="background:${b.logo.bg}"><span>${esc(L(b.name))}</span>`+(cur.cat?`<i>/</i><span>${esc(tr('cat_'+cur.cat))}</span>`:'');
-  wBody.innerHTML=cur.cat?catView(b,cur.cat):homeView(b);
-  wBody.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{if(!el.classList.contains('empty'))go(el.dataset.go)});
+  $('wBack').textContent=tr('wback');
+  $('wBack').onclick=closeWorld;
+  $('wCrumb').innerHTML=`<img src="${b.logo.src}" alt="" class="wc-logo" style="background:${b.logo.bg}"><span>${esc(L(b.name))}</span>`;
+  wBody.innerHTML=brandView(b);
   wBody.querySelectorAll('[data-lb]').forEach(el=>el.onclick=()=>openLb(+el.dataset.lb));
 }
-function homeView(b){
-  const cards=CATS.map((k,i)=>{
-    const list=b.works[k]||[],n=nWorks(b,k),empty=!list.length;
-    const thumbs=list.slice(0,3).map(p=>`<span class="m"><img src="${cover(p)}" alt="" loading="lazy"></span>`).join('');
-    return `<button type="button" class="wc${empty?' empty':''}" data-go="${k}"${empty?' aria-disabled="true"':''}>
-      <span class="wc-no">0${i+1}</span>
-      <span class="wc-t">${esc(tr('cat_'+k))}</span>
-      <span class="wc-d">${esc(tr('cd_'+k))}</span>
-      <span class="wc-mos">${empty?`<span class="wc-soon">${esc(tr('soon'))}</span>`:thumbs}</span>
-      <span class="wc-n">${empty?'—':countLabel(n)}<em>${empty?'':'→'}</em></span>
-    </button>`}).join('');
+
+function brandView(b){
+  const items=b.gallery||[];
+  lbList=items.filter(x=>x.img);
+  let n=-1;
+  const html=items.map(x=>x.video
+    ?`<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`
+    :`<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`).join('');
   return `<div class="w-hero">
       <div class="wh-logo${b.logo.cover?' cover':''}"><img src="${b.logo.src}" alt="${esc(L(b.name))}"></div>
       <div class="wh-txt">
         <p class="wh-k">${esc(tr('c_view'))}</p>
         <h2>${esc(L(b.name))}</h2>
         <p class="wh-tag">${esc(L(b.tag))}</p>
-        <p class="wh-meta">${countLabel(total(b))}</p>
+        <p class="wh-meta">${items.length?countLabel(items.length):esc(tr('soon'))}</p>
       </div>
     </div>
-    <div class="w-cats">${cards}</div>`;
-}
-function flat(b,k){
-  const out=[];
-  (b.works[k]||[]).forEach(p=>{
-    if(p.video)out.push({v:p.video,poster:p.poster,t:p.title});
-    else(p.imgs||[]).forEach(s=>out.push({i:s,t:p.title}));
-  });
-  return out;
-}
-let lbList=[],lbIdx=0;
-function catView(b,k){
-  const tabs=CATS.map(c=>`<button type="button" class="wt${c===k?' on':''}${(b.works[c]||[]).length?'':' empty'}" data-go="${c}">${esc(tr('cat_'+c))} <em>${nWorks(b,c)}</em></button>`).join('');
-  const items=flat(b,k);
-  lbList=items.filter(x=>x.i);
-  let n=-1;
-  const html=items.map(x=>x.v
-    ?`<figure class="gv"><video src="${x.v}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.t))}</figcaption></figure>`
-    :`<button type="button" class="gi" data-lb="${++n}"><img src="${x.i}" alt="${esc(L(x.t))}" loading="lazy"></button>`).join('');
-  const isVid=(k==='video'||k==='videography');
-  return `<div class="w-cathead"><p class="wh-k">${esc(L(b.name))}</p><h2>${esc(tr('cat_'+k))}</h2><p class="wh-tag">${esc(tr('cd_'+k))}</p></div>
-    <div class="w-tabs">${tabs}</div>
-    ${items.length?`<div class="${isVid?'vgal':'gal'}">${html}</div>`:`<p class="w-empty">${esc(tr('soon'))}</p>`}`;
+    ${items.length?`<div class="gal">${html}</div>`:`<p class="w-empty">${esc(tr('soon'))}</p>`}`;
 }
 
 /* ---------- lightbox ---------- */
@@ -743,7 +720,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Escape')closeLb();else if(e.key==='ArrowLeft')stepLb(-1);else if(e.key==='ArrowRight')stepLb(1);
     return;
   }
-  if(e.key==='Escape'&&world.classList.contains('on')){cur.cat?go(null):closeWorld()}
+  if(e.key==='Escape'&&world.classList.contains('on')){closeWorld()}
 });
 
 /* ---------- language ---------- */
@@ -790,7 +767,7 @@ function prettyName(file){
   n=n.replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
   return n||String(file);
 }
-function buildWorks(paths){
+function buildGallery(paths){
   const buckets={};
   paths.forEach(function(p){
     if(p.indexOf('media/')!==0)return;
@@ -798,45 +775,41 @@ function buildWorks(paths){
     if(seg.length<2)return;
     const id=seg[0];
     if(!BRANDS.some(function(b){return b.id===id}))return;
-    let cat=null,file=seg[1];
-    if(seg.length>2){cat=seg[1];file=seg.slice(2).join('/')}
-    const base=file.split('/').pop();
-    if(!base||base.charAt(0)==='.'||/^readme/i.test(base))return;
+    const base=seg[seg.length-1];
+    if(!base||base.charAt(0)==='.'||/^readme/i.test(base)||/^manifest\.json$/i.test(base))return;
     const isImg=IMG_RE.test(base),isVid=VID_RE.test(base);
     if(!isImg&&!isVid)return;
-    if(!cat)cat=isVid?'video':'photo';
-    if(CATS.indexOf(cat)<0)return;
-    if(!buckets[id])buckets[id]={};
-    if(!buckets[id][cat])buckets[id][cat]=[];
-    buckets[id][cat].push({path:p,base:base,isImg:isImg,isVid:isVid});
+    if(!buckets[id])buckets[id]=[];
+    buckets[id].push({path:p,base:base,isImg:isImg,isVid:isVid});
   });
-  const out={};
+  const g={};
   Object.keys(buckets).forEach(function(id){
-    out[id]={};CATS.forEach(function(c){out[id][c]=[]});
-    Object.keys(buckets[id]).forEach(function(cat){
-      const files=buckets[id][cat].slice().sort(function(a,b){
-        return a.base.localeCompare(b.base,undefined,{numeric:true,sensitivity:'base'});
-      });
-      const posters={},used={};
-      files.forEach(function(f){if(f.isImg)posters[f.base.replace(/\.[^.]+$/,'').toLowerCase()]=f.path});
-      files.forEach(function(f){
-        if(!f.isVid)return;
-        const key=f.base.replace(/\.[^.]+$/,'').toLowerCase(),po=posters[key];
-        if(po)used[po]=1;
-        out[id][cat].push({title:prettyName(f.base),video:encodeURI(f.path),poster:po?encodeURI(po):undefined});
-      });
-      files.forEach(function(f){
-        if(f.isImg&&!used[f.path])out[id][cat].push({title:prettyName(f.base),imgs:[encodeURI(f.path)]});
-      });
+    const files=buckets[id].slice().sort(function(a,b){
+      return a.path.localeCompare(b.path,undefined,{numeric:true,sensitivity:'base'});
     });
+    const key=function(b){return b.replace(/\.[^.]+$/,'').toLowerCase()};
+    const imgs={},posterFor={},usedImg={},list=[];
+    files.forEach(function(f){if(f.isImg)imgs[key(f.base)]=f.path});
+    files.forEach(function(f){
+      if(!f.isVid)return;
+      const po=imgs[key(f.base)];
+      if(po){posterFor[f.path]=po;usedImg[po]=1}
+    });
+    files.forEach(function(f){
+      if(f.isVid){
+        const po=posterFor[f.path];
+        list.push({title:prettyName(f.base),video:encodeURI(f.path),poster:po?encodeURI(po):undefined});
+      }else if(f.isImg&&!usedImg[f.path]){
+        list.push({title:prettyName(f.base),img:encodeURI(f.path)});
+      }
+    });
+    g[id]=list;
   });
-  return out;
+  return g;
 }
 function applyMedia(paths){
-  const w=buildWorks(paths||[]);
-  BRANDS.forEach(function(b){
-    b.works=w[b.id]||{graphic:[],print:[],video:[],photo:[],videography:[]};
-  });
+  const g=buildGallery(paths||[]);
+  BRANDS.forEach(function(b){b.gallery=g[b.id]||[]});
   mediaReady=true;
   renderBrands();
   if(world&&world.classList.contains('on'))render();
