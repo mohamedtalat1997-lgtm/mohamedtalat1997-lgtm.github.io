@@ -1,0 +1,47 @@
+name: create-media-folders
+on:
+  push:
+    paths:
+      - '.github/workflows/create-media-folders.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create brand media folders
+        run: |
+          set -e
+          brands="morshedy farooj nescafe towncarpet darna cendra afandina mizag rady boqirtas domiaty misqara other"
+          cats="graphic print photo video videography"
+          for b in $brands; do
+            for c in $cats; do
+              mkdir -p "media/$b/$c"
+              printf 'ارفع صور أو فيديوهات القسم ده هنا. لو الفولدر فاضي، الموقع بيكتب "قريبًا".\n' > "media/$b/$c/.gitkeep"
+            done
+          done
+          cat > media/README.md <<'MD'
+          الصور والفيديوهات بتتحط هنا.
+
+          كل براند له فولدر باسمه، وجواه 5 فولدرات: photo, video, videography, graphic, print.
+          ارفع الملفات جوه الفولدر اللي تحبه، والموقع بيقراها لوحده.
+
+          الترتيب: 01-اسم-العمل.jpg و02-اسم-العمل.jpg
+          الفيديو: mp4، ولو عايز صورة غلاف حط صورة بنفس الاسم جنبه.
+
+          التفاصيل كلها في README الرئيسي في أول الريبو.
+          MD
+          printf '{\n  "note": "قائمة احتياطية لو GitHub API مش متاح. الموقع بيقرا الفولدرات مباشرة الاول.",\n  "files": []\n}\n' > media/manifest.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A media
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Create media folders for each brand"
+            git push
+          fi
