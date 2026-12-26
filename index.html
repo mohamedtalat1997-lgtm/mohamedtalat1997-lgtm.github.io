@@ -5,6 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mohamed Talaat | Photographer, Videographer & Graphic Designer</title>
 <meta name="description" content="Mohamed Talaat – Graphic Designer at AL Morshedy Marts. Photography, video, montage, graphic design and print.">
+<link rel="canonical" href="https://mohamedtalat1997-lgtm.github.io/">
+<meta name="theme-color" content="#d9091e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mohamed Talaat">
+<meta property="og:title" content="Mohamed Talaat | Photographer, Videographer &amp; Graphic Designer">
+<meta property="og:description" content="10+ years in photography and 8+ in graphic design. Photography, video, montage, design and print for brands in Egypt.">
+<meta property="og:url" content="https://mohamedtalat1997-lgtm.github.io/">
+<meta property="og:image" content="https://mohamedtalat1997-lgtm.github.io/og-image.jpg">
+<meta property="og:image:secure_url" content="https://mohamedtalat1997-lgtm.github.io/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mohamed Talaat – Photographer, Videographer and Graphic Designer">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mohamed Talaat | Photographer, Videographer &amp; Graphic Designer">
+<meta name="twitter:description" content="10+ years in photography and 8+ in graphic design. Photography, video, montage, design and print for brands in Egypt.">
+<meta name="twitter:image" content="https://mohamedtalat1997-lgtm.github.io/og-image.jpg">
+<meta name="twitter:image:alt" content="Mohamed Talaat – Photographer, Videographer and Graphic Designer">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
@@ -619,7 +639,7 @@ function renderBrands(){
     t.style.setProperty('--tb',b.logo.bg);t.style.setProperty('--ta',b.theme.ac);
     t.setAttribute('aria-label',L(b.name));
     t.innerHTML=`<span class="bt-logo${b.logo.cover?' cover':''}"><img src="${b.logo.src}" alt="${esc(L(b.name))}" loading="lazy"></span>
-      <span class="bt-meta"><b>${esc(L(b.name))}</b><span>${countLabel(total(b))}</span></span>`;
+      <span class="bt-meta"><b>${esc(L(b.name))}</b><span>${mediaReady?countLabel(total(b)):'…'}</span></span>`;
     t.onclick=e=>openWorld(b.id,e);
     g.appendChild(t);
   });
@@ -748,6 +768,99 @@ function renderTicker(){
   $('tickerTrack').innerHTML=set+set;
 }
 (function(){const _al=applyLang;applyLang=function(){_al();renderTicker()}})();
+/* ---------- brand media: photos & videos live in /media/<brand-id>/<category>/ ---------- */
+const REPO_OWNER='mohamedtalat1997-lgtm',REPO_NAME='mohamedtalat1997-lgtm.github.io',REPO_BRANCH='main';
+const MEDIA_KEY='mt-media-v1';
+const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
+let mediaReady=false;
+
+function mcache(maxAge){
+  try{
+    const o=JSON.parse(localStorage.getItem(MEDIA_KEY)||'null');
+    if(!o||!o.paths)return null;
+    if(maxAge&&Date.now()-(o.at||0)>maxAge)return null;
+    return o;
+  }catch(e){return null}
+}
+function mstore(paths){try{localStorage.setItem(MEDIA_KEY,JSON.stringify({paths:paths,at:Date.now()}))}catch(e){}}
+
+function prettyName(file){
+  let n=String(file).replace(/\.[^.]+$/,'');
+  n=n.replace(/^\d+\s*[-_. ]\s*/,'');
+  n=n.replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
+  return n||String(file);
+}
+function buildWorks(paths){
+  const buckets={};
+  paths.forEach(function(p){
+    if(p.indexOf('media/')!==0)return;
+    const seg=p.slice(6).split('/').filter(Boolean);
+    if(seg.length<2)return;
+    const id=seg[0];
+    if(!BRANDS.some(function(b){return b.id===id}))return;
+    let cat=null,file=seg[1];
+    if(seg.length>2){cat=seg[1];file=seg.slice(2).join('/')}
+    const base=file.split('/').pop();
+    if(!base||base.charAt(0)==='.'||/^readme/i.test(base))return;
+    const isImg=IMG_RE.test(base),isVid=VID_RE.test(base);
+    if(!isImg&&!isVid)return;
+    if(!cat)cat=isVid?'video':'photo';
+    if(CATS.indexOf(cat)<0)return;
+    if(!buckets[id])buckets[id]={};
+    if(!buckets[id][cat])buckets[id][cat]=[];
+    buckets[id][cat].push({path:p,base:base,isImg:isImg,isVid:isVid});
+  });
+  const out={};
+  Object.keys(buckets).forEach(function(id){
+    out[id]={};CATS.forEach(function(c){out[id][c]=[]});
+    Object.keys(buckets[id]).forEach(function(cat){
+      const files=buckets[id][cat].slice().sort(function(a,b){
+        return a.base.localeCompare(b.base,undefined,{numeric:true,sensitivity:'base'});
+      });
+      const posters={},used={};
+      files.forEach(function(f){if(f.isImg)posters[f.base.replace(/\.[^.]+$/,'').toLowerCase()]=f.path});
+      files.forEach(function(f){
+        if(!f.isVid)return;
+        const key=f.base.replace(/\.[^.]+$/,'').toLowerCase(),po=posters[key];
+        if(po)used[po]=1;
+        out[id][cat].push({title:prettyName(f.base),video:encodeURI(f.path),poster:po?encodeURI(po):undefined});
+      });
+      files.forEach(function(f){
+        if(f.isImg&&!used[f.path])out[id][cat].push({title:prettyName(f.base),imgs:[encodeURI(f.path)]});
+      });
+    });
+  });
+  return out;
+}
+function applyMedia(paths){
+  const w=buildWorks(paths||[]);
+  BRANDS.forEach(function(b){
+    b.works=w[b.id]||{graphic:[],print:[],video:[],photo:[],videography:[]};
+  });
+  mediaReady=true;
+  renderBrands();
+  if(world&&world.classList.contains('on'))render();
+}
+function loadMedia(){
+  const cached=mcache(0);
+  if(cached)applyMedia(cached.paths);
+  if(cached&&Date.now()-(cached.at||0)<60000)return;
+  fetch('https://api.github.com/repos/'+REPO_OWNER+'/'+REPO_NAME+'/git/trees/'+REPO_BRANCH+'?recursive=1',{headers:{Accept:'application/vnd.github+json'}})
+    .then(function(r){return r.ok?r.json():Promise.reject(r.status)})
+    .then(function(j){
+      const paths=(j.tree||[]).filter(function(t){return t.type==='blob'}).map(function(t){return t.path});
+      mstore(paths);applyMedia(paths);
+    })
+    .catch(function(){
+      if(cached){applyMedia(cached.paths);return}
+      fetch('media/manifest.json',{cache:'no-store'})
+        .then(function(r){return r.ok?r.json():Promise.reject(0)})
+        .then(function(j){applyMedia(j.files||[])})
+        .catch(function(){applyMedia([])});
+    });
+}
+loadMedia();
+
 applyLang();
 </script>
 </body>
