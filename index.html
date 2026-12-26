@@ -412,6 +412,19 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 .gal .gv video{width:100%;display:block;background:#000}
 .gal .gv figcaption{font-size:13px;padding:10px 12px;border-top:1px solid var(--line);opacity:.85}
 .gal .gi img{width:100%;display:block}
+
+/* ---------- linked videos (YouTube / Facebook / Vimeo / Instagram) ---------- */
+.gi.gvl{position:relative;aspect-ratio:16/9;background:#0d0d0d;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gvl img{width:100%;height:100%;object-fit:cover;opacity:.92}
+.gvl-ph{position:absolute;inset:0;background:linear-gradient(135deg,var(--ac),#101010 88%)}
+.gvl-play{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.93);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.gvl-play:after{content:"";position:absolute;top:20px;left:25px;border-left:18px solid #111;border-top:12px solid transparent;border-bottom:12px solid transparent}
+html[dir="rtl"] .gvl-play:after{left:auto;right:25px;border-left:0;border-right:18px solid #111}
+.gvl-tag{position:absolute;top:10px;inset-inline-start:10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.66);color:#fff;padding:4px 8px}
+.gvl-cap{position:absolute;inset-inline:0;bottom:0;padding:24px 12px 10px;font-size:13px;line-height:1.35;text-align:start;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.82))}
+.lb .lbf{display:none;border:0;background:#000;width:min(92vw,1100px);height:min(76vh,620px);max-width:100%}
+.lb .lbf.vert{width:min(92vw,430px);height:min(84vh,780px)}
+@media(max-width:700px){.lb .lbf{width:96vw;height:56vw;max-height:70vh}.lb .lbf.vert{width:92vw;height:74vh}}
 </style>
 </head>
 <body>
@@ -542,6 +555,7 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
   <button class="lb-x" id="lbx" type="button" aria-label="Close">&times;</button>
   <button class="lb-p" id="lbp" type="button" aria-label="Previous">&#8249;</button>
   <img id="lbi" alt="">
+  <iframe id="lbf" class="lbf" title="video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
   <button class="lb-n" id="lbn" type="button" aria-label="Next">&#8250;</button>
   <span class="lb-c" id="lbc"></span>
 </div>
@@ -687,12 +701,14 @@ function render(){
 }
 
 function brandView(b){
-  const items=b.gallery||[];
-  lbList=items.filter(x=>x.img);
+  const items=(b.gallery||[]).concat(linkMap[b.id]||[]);
+  lbList=items.filter(x=>x.img||x.embed);
   let n=-1;
-  const html=items.map(x=>x.video
-    ?`<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`
-    :`<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`).join('');
+  const html=items.map(x=>{
+    if(x.video)return `<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`;
+    if(x.embed)return `<button type="button" class="gi gvl" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${x.poster?`<img src="${x.poster}" alt="" loading="lazy">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(x.kind)}</span>${L(x.title)?`<span class="gvl-cap">${esc(L(x.title))}</span>`:''}</button>`;
+    return `<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`;
+  }).join('');
   return `<div class="w-hero">
       <div class="wh-logo${b.logo.cover?' cover':''}"><img src="${b.logo.src}" alt="${esc(L(b.name))}"></div>
       <div class="wh-txt">
@@ -706,11 +722,14 @@ function brandView(b){
 }
 
 /* ---------- lightbox ---------- */
-const lb=$('lb'),lbi=$('lbi');
-function showLb(){const x=lbList[lbIdx];if(!x)return;lbi.src=x.i;lbi.alt=L(x.t);$('lbc').textContent=(lbIdx+1)+' / '+lbList.length;
+const lb=$('lb'),lbi=$('lbi'),lbf=$('lbf');
+function showLb(){const x=lbList[lbIdx];if(!x)return;
+  if(x.embed){lbi.style.display='none';lbi.removeAttribute('src');lbf.style.display='block';lbf.className='lbf'+(x.vertical?' vert':'');lbf.src=x.embed}
+  else{lbf.style.display='none';lbf.removeAttribute('src');lbi.style.display='';lbi.src=x.img;lbi.alt=L(x.title)}
+  $('lbc').textContent=(lbIdx+1)+' / '+lbList.length;
   $('lbp').style.visibility=lbList.length>1?'visible':'hidden';$('lbn').style.visibility=lbList.length>1?'visible':'hidden'}
 function openLb(i){lbIdx=i;showLb();lb.classList.add('on')}
-function closeLb(){lb.classList.remove('on');lbi.removeAttribute('src')}
+function closeLb(){lb.classList.remove('on');lbi.removeAttribute('src');lbf.removeAttribute('src');lbf.style.display='none'}
 function stepLb(d){lbIdx=(lbIdx+d+lbList.length)%lbList.length;showLb()}
 $('lbx').onclick=closeLb;$('lbp').onclick=()=>stepLb(-1);$('lbn').onclick=()=>stepLb(1);
 lb.onclick=e=>{if(e.target===lb)closeLb()};
@@ -750,6 +769,69 @@ const REPO_OWNER='mohamedtalat1997-lgtm',REPO_NAME='mohamedtalat1997-lgtm.github
 const MEDIA_KEY='mt-media-v1';
 const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
 let mediaReady=false;
+
+/* ---------- video links: media/<brand>/links.txt (one URL per line) ---------- */
+let linkMap={};
+function parseLinks(txt){
+  return String(txt||'').split(/\r?\n/).map(function(l){return l.trim()}).filter(function(l){return l&&l.charAt(0)!=='#'}).map(function(l){
+    const parts=l.split('|');
+    const url=parts.shift().trim();
+    const label=parts.join('|').trim();
+    return {url:url,label:label};
+  }).filter(function(o){return /^https?:\/\//i.test(o.url)});
+}
+function vinfo(url){
+  let u;try{u=new URL(url)}catch(e){return null}
+  const h=u.hostname.replace(/^www\./,'').toLowerCase();
+  let m;
+  if(h==='youtu.be'||h==='youtube.com'||h==='m.youtube.com'||h==='music.youtube.com'){
+    let id='';
+    if(h==='youtu.be'){id=u.pathname.slice(1).split('/')[0]}
+    else if(u.searchParams.get('v')){id=u.searchParams.get('v')}
+    else{m=u.pathname.match(/\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/);if(m)id=m[1]}
+    if(!id)return null;
+    return {kind:'youtube',embed:'https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1',poster:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',vertical:false};
+  }
+  if(h==='facebook.com'||h==='m.facebook.com'||h==='web.facebook.com'||h==='fb.watch'||h==='fb.com'){
+    let canon=url;
+    m=u.pathname.match(/\/reel\/(\d+)/);
+    if(m){canon='https://www.facebook.com/reel/'+m[1]+'/';}
+    return {kind:'facebook',embed:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(canon)+'&show_text=false&autoplay=true&width=560',vertical:!!m};
+  }
+  if(h==='vimeo.com'||h==='player.vimeo.com'){
+    m=u.pathname.match(/(\d{5,})/);
+    if(!m)return null;
+    return {kind:'vimeo',embed:'https://player.vimeo.com/video/'+m[1]+'?autoplay=1',vertical:false};
+  }
+  if(h==='instagram.com'||h==='instagr.am'){
+    m=u.pathname.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
+    if(!m)return null;
+    return {kind:'instagram',embed:'https://www.instagram.com/'+(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/embed',vertical:true};
+  }
+  return {kind:'link',embed:url,vertical:false};
+}
+function loadLinks(){
+  Promise.all(BRANDS.map(function(b){
+    return fetch('media/'+b.id+'/links.txt',{cache:'no-store'})
+      .then(function(r){return r.ok?r.text():''})
+      .then(function(t){return {id:b.id,items:parseLinks(t)}})
+      .catch(function(){return {id:b.id,items:[]}});
+  })).then(function(res){
+    res.forEach(function(o){
+      const out=[];
+      o.items.forEach(function(it){
+        const v=vinfo(it.url);
+        if(!v)return;
+        if(it.label)v.title=it.label;
+        if(!v.embed)return;
+        out.push(v);
+      });
+      linkMap[o.id]=out;
+    });
+    renderBrands();
+    if(world&&world.classList.contains('on'))render();
+  });
+}
 
 function mcache(maxAge){
   try{
@@ -833,6 +915,7 @@ function loadMedia(){
     });
 }
 loadMedia();
+loadLinks();
 
 applyLang();
 </script>
