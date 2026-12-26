@@ -1,0 +1,44 @@
+name: one-gallery-per-brand
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-media-folders.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: One folder per brand
+        run: |
+          set -e
+          find media -mindepth 3 -name '.gitkeep' -delete
+          find media -mindepth 2 -type d -empty -delete
+          for d in media/*/; do
+            [ -d "$d" ] || continue
+            printf 'ارفع صور وفيديوهات البراند هنا (صور وفيديو مع بعض).\n' > "$d.gitkeep"
+          done
+          cat > media/README.md <<'MD'
+          صور وفيديوهات كل براند بتتحط في فولدر البراند نفسه.
+
+          مثال: media/morshedy/01-اسم-العمل.jpg و media/morshedy/02-ريل.mp4
+
+          الترتيب بالرقم في أول اسم الملف، والاسم اللي بعد الرقم بيظهر كتعليق.
+          لو عايز صورة غلاف للفيديو، حط صورة بنفس الاسم: 02-ريل.mp4 + 02-ريل.jpg
+
+          التفاصيل كلها في README الرئيسي في أول الريبو.
+          MD
+          printf '{\n  "note": "قائمة احتياطية لو GitHub API مش متاح. الموقع بيقرا الفولدرات مباشرة الاول.",\n  "files": []\n}\n' > media/manifest.json
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A media
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "One gallery folder per brand"
+            git push
+          fi
