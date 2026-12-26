@@ -651,7 +651,8 @@ T.en.openon='Not playing? Open on';T.ar.openon='الفيديو مش شغال؟ �
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const total=b=>(b.gallery||[]).length;
+let linkMap={};
+const total=b=>(b.gallery||[]).length+((linkMap[b.id]||[]).length);
 const countLabel=n=>n+' '+tr(n===1?'work1':'works');
 
 /* ---------- brand wall ---------- */
@@ -781,7 +782,6 @@ const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
 let mediaReady=false;
 
 /* ---------- video links: media/<brand>/links.txt (one URL per line) ---------- */
-let linkMap={};
 function parseLinks(txt){
   return String(txt||'').split(/\r?\n/).map(function(l){return l.trim()}).filter(function(l){return l&&l.charAt(0)!=='#'}).map(function(l){
     let external=false;
