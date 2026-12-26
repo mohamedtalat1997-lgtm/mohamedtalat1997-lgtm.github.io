@@ -424,6 +424,8 @@ html[dir="rtl"] .gvl-play:after{left:auto;right:25px;border-left:0;border-right:
 .gvl-cap{position:absolute;inset-inline:0;bottom:0;padding:24px 12px 10px;font-size:13px;line-height:1.35;text-align:start;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.82))}
 .lb .lbf{display:none;border:0;background:#000;width:min(92vw,1100px);height:min(76vh,620px);max-width:100%}
 .lb .lbf.vert{width:min(92vw,430px);height:min(84vh,780px)}
+.lb-o{display:none;position:absolute;bottom:44px;inset-inline:0;text-align:center;color:#fff;font-size:14px;opacity:.9;text-decoration:underline;text-underline-offset:3px}
+.lb-o:hover{opacity:1}
 @media(max-width:700px){.lb .lbf{width:96vw;height:56vw;max-height:70vh}.lb .lbf.vert{width:92vw;height:74vh}}
 </style>
 </head>
@@ -556,6 +558,7 @@ html[dir="rtl"] .gvl-play:after{left:auto;right:25px;border-left:0;border-right:
   <button class="lb-p" id="lbp" type="button" aria-label="Previous">&#8249;</button>
   <img id="lbi" alt="">
   <iframe id="lbf" class="lbf" title="video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <a id="lbo" class="lb-o" target="_blank" rel="noopener noreferrer"></a>
   <button class="lb-n" id="lbn" type="button" aria-label="Next">&#8250;</button>
   <span class="lb-c" id="lbc"></span>
 </div>
@@ -643,6 +646,7 @@ try{lang=localStorage.getItem('lang')||'en'}catch(e){}
 const L=o=>typeof o==='string'?o:(o&&(o[lang]||o.en))||'';
 const tr=k=>(T[lang]&&T[lang][k])||k;
 const CATS=['graphic','print','video','photo','videography'];
+T.en.openon='Not playing? Open on';T.ar.openon='الفيديو مش شغال؟ افتحه على';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -706,6 +710,7 @@ function brandView(b){
   let n=-1;
   const html=items.map(x=>{
     if(x.video)return `<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`;
+    if(!x.embed&&x.kind==='link')return `<a class="gi gvl" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}"><span class="gvl-ph" aria-hidden="true"></span><span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">link</span>${L(x.title)?`<span class="gvl-cap">${esc(L(x.title))}</span>`:''}</a>`;
     if(x.embed)return `<button type="button" class="gi gvl" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${x.poster?`<img src="${x.poster}" alt="" loading="lazy">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(x.kind)}</span>${L(x.title)?`<span class="gvl-cap">${esc(L(x.title))}</span>`:''}</button>`;
     return `<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`;
   }).join('');
@@ -722,14 +727,16 @@ function brandView(b){
 }
 
 /* ---------- lightbox ---------- */
-const lb=$('lb'),lbi=$('lbi'),lbf=$('lbf');
+const lb=$('lb'),lbi=$('lbi'),lbf=$('lbf'),lbo=$('lbo');
+const PLAT={youtube:'YouTube',facebook:'Facebook',vimeo:'Vimeo',instagram:'Instagram'};
 function showLb(){const x=lbList[lbIdx];if(!x)return;
-  if(x.embed){lbi.style.display='none';lbi.removeAttribute('src');lbf.style.display='block';lbf.className='lbf'+(x.vertical?' vert':'');lbf.src=x.embed}
-  else{lbf.style.display='none';lbf.removeAttribute('src');lbi.style.display='';lbi.src=x.img;lbi.alt=L(x.title)}
+  if(x.embed){lbi.style.display='none';lbi.removeAttribute('src');lbf.style.display='block';lbf.className='lbf'+(x.vertical?' vert':'');lbf.src=x.embed;
+    lbo.href=x.src||'';lbo.textContent=tr('openon')+' '+PLAT[x.kind]+' ↗';lbo.style.display='block'}
+  else{lbf.style.display='none';lbf.removeAttribute('src');lbo.style.display='none';lbi.style.display='';lbi.src=x.img;lbi.alt=L(x.title)}
   $('lbc').textContent=(lbIdx+1)+' / '+lbList.length;
   $('lbp').style.visibility=lbList.length>1?'visible':'hidden';$('lbn').style.visibility=lbList.length>1?'visible':'hidden'}
 function openLb(i){lbIdx=i;showLb();lb.classList.add('on')}
-function closeLb(){lb.classList.remove('on');lbi.removeAttribute('src');lbf.removeAttribute('src');lbf.style.display='none'}
+function closeLb(){lb.classList.remove('on');lbi.removeAttribute('src');lbf.removeAttribute('src');lbf.style.display='none';lbo.style.display='none'}
 function stepLb(d){lbIdx=(lbIdx+d+lbList.length)%lbList.length;showLb()}
 $('lbx').onclick=closeLb;$('lbp').onclick=()=>stepLb(-1);$('lbn').onclick=()=>stepLb(1);
 lb.onclick=e=>{if(e.target===lb)closeLb()};
@@ -808,7 +815,7 @@ function vinfo(url){
     if(!m)return null;
     return {kind:'instagram',embed:'https://www.instagram.com/'+(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/embed',vertical:true};
   }
-  return {kind:'link',embed:url,vertical:false};
+  return {kind:'link',src:url,vertical:false};
 }
 function loadLinks(){
   Promise.all(BRANDS.map(function(b){
