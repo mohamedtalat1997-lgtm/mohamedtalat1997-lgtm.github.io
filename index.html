@@ -699,7 +699,7 @@ function brandView(b){
         <p class="wh-k">${esc(tr('c_view'))}</p>
         <h2>${esc(L(b.name))}</h2>
         <p class="wh-tag">${esc(L(b.tag))}</p>
-        <p class="wh-meta">${items.length?countLabel(items.length):esc(tr('soon'))}</p>
+        ${items.length?`<p class="wh-meta">${countLabel(items.length)}</p>`:''}
       </div>
     </div>
     ${items.length?`<div class="gal">${html}</div>`:`<p class="w-empty">${esc(tr('soon'))}</p>`}`;
