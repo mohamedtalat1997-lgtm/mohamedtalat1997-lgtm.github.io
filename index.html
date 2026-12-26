@@ -712,8 +712,8 @@ function brandView(b){
   let n=-1;
   const html=items.map(x=>{
     if(x.video)return `<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`;
-    const inner=x=>`${(x.cover||x.poster)?`<img src="${esc(x.cover||x.poster)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(x.kind)}</span>`;
-    const cap=x=>L(x.title)?`<figcaption>${esc(L(x.title))}</figcaption>`:'';
+    const inner=x=>`${(x.cover||x.poster)?`<img src="${esc(x.cover||x.poster)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(PLAT[x.kind]||x.kind||'video')}</span>`;
+    const cap=x=>{const t=L(x.title);return t&&!/^\d{5,}$/.test(t.trim())?`<figcaption>${esc(t)}</figcaption>`:''};
     if(!x.embed)return `<figure class="gv"><a class="gvl${(x.cover||x.poster)?'':' noph'}" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</a>${cap(x)}</figure>`;
     if(x.embed)return `<figure class="gv"><button type="button" class="gvl${(x.cover||x.poster)?'':' noph'}" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</button>${cap(x)}</figure>`;
     return `<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`;
@@ -777,6 +777,7 @@ function renderTicker(){
 (function(){const _al=applyLang;applyLang=function(){_al();renderTicker()}})();
 /* ---------- brand media: photos & videos live in /media/<brand-id>/<category>/ ---------- */
 const REPO_OWNER='mohamedtalat1997-lgtm',REPO_NAME='mohamedtalat1997-lgtm.github.io',REPO_BRANCH='main';
+const BUILD='2026-12-26-3';
 const MEDIA_KEY='mt-media-v1';
 const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
 let mediaReady=false;
@@ -824,7 +825,7 @@ function vinfo(url){
 }
 function loadLinks(){
   Promise.all(BRANDS.map(function(b){
-    return fetch('media/'+b.id+'/links.txt',{cache:'no-store'})
+    return fetch('media/'+b.id+'/links.txt?v='+BUILD,{cache:'no-store'})
       .then(function(r){return r.ok?r.text():''})
       .then(function(t){return {id:b.id,items:parseLinks(t)}})
       .catch(function(){return {id:b.id,items:[]}});
@@ -837,7 +838,7 @@ function loadLinks(){
         if(it.label)v.title=it.label;
         if(it.external){delete v.embed;delete v.poster}
         if(!v.src&&!v.embed)return;
-        if(v.cid)v.cover='media/'+o.id+'/covers/'+encodeURIComponent(v.cid)+'.jpg';
+        if(v.cid)v.cover='media/'+o.id+'/covers/'+encodeURIComponent(v.cid)+'.jpg?v='+BUILD;
         out.push(v);
       });
       linkMap[o.id]=out;
@@ -931,6 +932,16 @@ function loadMedia(){
 }
 loadMedia();
 loadLinks();
+
+/* ---------- auto update: a cached older page reloads itself once a newer build is live ---------- */
+(function(){
+  fetch('version.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.build||j.build===BUILD)return;
+    var k='mt-build-'+j.build;
+    try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
+    location.replace(location.pathname+'?v='+encodeURIComponent(j.build));
+  }).catch(function(){});
+})();
 
 applyLang();
 </script>
