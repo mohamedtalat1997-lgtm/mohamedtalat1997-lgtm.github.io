@@ -712,7 +712,7 @@ function brandView(b){
   let n=-1;
   const html=items.map(x=>{
     if(x.video)return `<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`;
-    const inner=x=>`${(x.cover||x.poster)?`<img src="${esc(x.cover||x.poster)}" alt="" loading="lazy" onerror="this.remove()">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(PLAT[x.kind]||x.kind||'video')}</span>`;
+    const inner=x=>`${(x.cover||x.poster)?`<img src="${esc(x.cover||x.poster)}" alt="" decoding="async" onerror="this.remove()">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(PLAT[x.kind]||x.kind||'video')}</span>`;
     const cap=x=>{const t=L(x.title);return t&&!/^\d{5,}$/.test(t.trim())?`<figcaption>${esc(t)}</figcaption>`:''};
     if(!x.embed)return `<figure class="gv"><a class="gvl${(x.cover||x.poster)?'':' noph'}" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</a>${cap(x)}</figure>`;
     if(x.embed)return `<figure class="gv"><button type="button" class="gvl${(x.cover||x.poster)?'':' noph'}" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</button>${cap(x)}</figure>`;
@@ -777,7 +777,7 @@ function renderTicker(){
 (function(){const _al=applyLang;applyLang=function(){_al();renderTicker()}})();
 /* ---------- brand media: photos & videos live in /media/<brand-id>/<category>/ ---------- */
 const REPO_OWNER='mohamedtalat1997-lgtm',REPO_NAME='mohamedtalat1997-lgtm.github.io',REPO_BRANCH='main';
-const BUILD='2026-12-26-3';
+const BUILD='2026-12-26-4';
 const MEDIA_KEY='mt-media-v1';
 const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
 let mediaReady=false;
