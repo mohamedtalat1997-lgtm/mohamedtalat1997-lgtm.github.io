@@ -424,8 +424,8 @@ html[dir="rtl"] .gvl-play:after{left:auto;right:25px;border-left:0;border-right:
 .gvl-cap{position:absolute;inset-inline:0;bottom:0;padding:24px 12px 10px;font-size:13px;line-height:1.35;text-align:start;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.82))}
 .lb .lbf{display:none;border:0;background:#000;width:min(92vw,1100px);height:min(76vh,620px);max-width:100%}
 .lb .lbf.vert{width:min(92vw,430px);height:min(84vh,780px)}
-.lb-o{display:none;position:absolute;bottom:44px;inset-inline:0;text-align:center;color:#fff;font-size:14px;opacity:.9;text-decoration:underline;text-underline-offset:3px}
-.lb-o:hover{opacity:1}
+.lb-o{display:none;position:absolute;bottom:40px;inset-inline:0;margin:0 auto;width:max-content;max-width:90vw;color:#fff;font-size:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);padding:9px 18px;border-radius:999px;text-decoration:none}
+.lb-o:hover{background:rgba(255,255,255,.26)}
 @media(max-width:700px){.lb .lbf{width:96vw;height:56vw;max-height:70vh}.lb .lbf.vert{width:92vw;height:74vh}}
 </style>
 </head>
@@ -710,7 +710,7 @@ function brandView(b){
   let n=-1;
   const html=items.map(x=>{
     if(x.video)return `<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`;
-    if(!x.embed&&x.kind==='link')return `<a class="gi gvl" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}"><span class="gvl-ph" aria-hidden="true"></span><span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">link</span>${L(x.title)?`<span class="gvl-cap">${esc(L(x.title))}</span>`:''}</a>`;
+    if(!x.embed)return `<a class="gi gvl" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}"><span class="gvl-ph" aria-hidden="true"></span><span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(x.kind)}</span>${L(x.title)?`<span class="gvl-cap">${esc(L(x.title))}</span>`:''}</a>`;
     if(x.embed)return `<button type="button" class="gi gvl" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${x.poster?`<img src="${x.poster}" alt="" loading="lazy">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(x.kind)}</span>${L(x.title)?`<span class="gvl-cap">${esc(L(x.title))}</span>`:''}</button>`;
     return `<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`;
   }).join('');
@@ -781,10 +781,12 @@ let mediaReady=false;
 let linkMap={};
 function parseLinks(txt){
   return String(txt||'').split(/\r?\n/).map(function(l){return l.trim()}).filter(function(l){return l&&l.charAt(0)!=='#'}).map(function(l){
+    let external=false;
+    if(l.charAt(0)==='>'){external=true;l=l.slice(1).trim()}
     const parts=l.split('|');
     const url=parts.shift().trim();
     const label=parts.join('|').trim();
-    return {url:url,label:label};
+    return {url:url,label:label,external:external};
   }).filter(function(o){return /^https?:\/\//i.test(o.url)});
 }
 function vinfo(url){
@@ -797,23 +799,23 @@ function vinfo(url){
     else if(u.searchParams.get('v')){id=u.searchParams.get('v')}
     else{m=u.pathname.match(/\/(?:shorts|embed|live|v)\/([A-Za-z0-9_-]{6,})/);if(m)id=m[1]}
     if(!id)return null;
-    return {kind:'youtube',embed:'https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1',poster:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',vertical:false};
+    return {kind:'youtube',src:url,embed:'https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1',poster:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',vertical:false};
   }
   if(h==='facebook.com'||h==='m.facebook.com'||h==='web.facebook.com'||h==='fb.watch'||h==='fb.com'){
     let canon=url;
     m=u.pathname.match(/\/reel\/(\d+)/);
     if(m){canon='https://www.facebook.com/reel/'+m[1]+'/';}
-    return {kind:'facebook',embed:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(canon)+'&show_text=false&autoplay=true&width=560',vertical:!!m};
+    return {kind:'facebook',src:canon,embed:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(canon)+'&show_text=false&autoplay=true&width=560',vertical:!!m};
   }
   if(h==='vimeo.com'||h==='player.vimeo.com'){
     m=u.pathname.match(/(\d{5,})/);
     if(!m)return null;
-    return {kind:'vimeo',embed:'https://player.vimeo.com/video/'+m[1]+'?autoplay=1',vertical:false};
+    return {kind:'vimeo',src:url,embed:'https://player.vimeo.com/video/'+m[1]+'?autoplay=1',vertical:false};
   }
   if(h==='instagram.com'||h==='instagr.am'){
     m=u.pathname.match(/\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
     if(!m)return null;
-    return {kind:'instagram',embed:'https://www.instagram.com/'+(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/embed',vertical:true};
+    return {kind:'instagram',src:url,embed:'https://www.instagram.com/'+(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/embed',vertical:true};
   }
   return {kind:'link',src:url,vertical:false};
 }
@@ -830,7 +832,8 @@ function loadLinks(){
         const v=vinfo(it.url);
         if(!v)return;
         if(it.label)v.title=it.label;
-        if(!v.embed)return;
+        if(it.external){delete v.embed;delete v.poster}
+        if(!v.src&&!v.embed)return;
         out.push(v);
       });
       linkMap[o.id]=out;
