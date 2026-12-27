@@ -447,6 +447,25 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 .lb-o{display:none;position:absolute;bottom:48px;inset-inline:0;margin:0 auto;width:max-content;max-width:90vw;color:#fff;font-size:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);padding:9px 18px;border-radius:999px;text-decoration:none}
 .lb-o:hover{background:rgba(255,255,255,.26)}
 @media(max-width:700px){.lb .lbf{width:96vw;height:56vw;max-height:70vh}.lb .lbf.vert{width:92vw;height:74vh}}
+/* ===== booking: form that opens a ready WhatsApp message ===== */
+#booking{background:rgba(255,255,255,.04)}
+#booking .sec-title,#booking .sec-sub{text-align:center}
+#booking .sec-sub{margin-inline:auto}
+#booking .rule{margin-inline:auto}
+.bk{max-width:820px;margin-inline:auto;display:grid;gap:16px;padding:30px;background:#141414;border:1px solid #2d2d2d;border-top:2px solid var(--red)}
+.bk .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bk label{display:grid;gap:7px;font-size:13px;color:var(--grey)}
+.bk label b{color:var(--red);font-weight:700}
+.bk input,.bk select,.bk textarea{width:100%;padding:12px 14px;min-height:46px;border:1px solid #343434;background:#0d0d0d;color:#fff;font:inherit;font-size:14px}
+.bk input:focus,.bk select:focus,.bk textarea:focus{border-color:var(--red);outline:none}
+.bk input[type=date]{cursor:pointer;color-scheme:dark}
+.bk select option{background:#0d0d0d;color:#fff}
+.bk textarea{min-height:104px;resize:vertical}
+.bk .btn{justify-self:start;cursor:pointer}
+.bk .miss{border-color:var(--red)}
+.bk-status{font-size:13px;color:var(--red);min-height:20px}
+.bk-note{max-width:640px;margin:16px auto 0;text-align:center;font-size:12px;color:var(--grey)}
+@media(max-width:640px){.bk{padding:20px}.bk .row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -459,11 +478,12 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
       <li><a href="#services" data-i18n="nav_services">Services</a></li>
       <li><a href="#brands" data-i18n="nav_brands">Brands</a></li>
       <li><a href="#experience" data-i18n="exp_t">Experience</a></li>
+      <li><a href="#booking" data-i18n="nav_book">Book</a></li>
       <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
     </ul>
     <div class="right">
       <button class="lang" id="langBtn" type="button" aria-label="Switch language">عربي</button>
-      <a class="cta-sm" href="#contact" data-i18n="hire">Hire me</a>
+      <a class="cta-sm" href="#booking" data-i18n="hire">Hire me</a>
     </div>
   </nav>
 </header>
@@ -544,6 +564,27 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
   </div>
 </section>
 
+<section id="booking">
+  <div class="wrap">
+    <h2 class="sec-title" data-i18n="bk_t">Book a session</h2><div class="rule"></div>
+    <p class="sec-sub" data-i18n="bk_s">Fill in the form and send it on WhatsApp. I will reply to confirm the details and the date.</p>
+    <form class="bk" id="bkForm" novalidate>
+      <div class="row">
+        <label><span><span data-i18n="bk_name">Name</span> <b>*</b></span><input id="bkName" name="name" type="text" autocomplete="name"></label>
+        <label><span><span data-i18n="bk_phone">Phone / WhatsApp</span> <b>*</b></span><input id="bkPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></label>
+      </div>
+      <div class="row">
+        <label><span><span data-i18n="bk_service">Service</span> <b>*</b></span><select id="bkService" name="service"></select></label>
+        <label><span><span data-i18n="bk_date">Service date</span> <b>*</b></span><input id="bkDate" name="date" type="date"></label>
+      </div>
+      <label><span data-i18n="bk_details">Extra details</span><textarea id="bkDetails" name="details" rows="4"></textarea></label>
+      <button class="btn red" type="submit" data-i18n="bk_send">Send booking on WhatsApp</button>
+      <p class="bk-status" id="bkStatus" role="status"></p>
+    </form>
+    <p class="bk-note" data-i18n="bk_note">The message opens in WhatsApp with your details filled in. You only press send.</p>
+  </div>
+</section>
+
 <section id="contact">
   <div class="wrap">
     <h2 class="sec-title" data-i18n="c_t">Let's work together</h2><div class="rule"></div>
@@ -567,6 +608,7 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
       <li><a href="#about" data-i18n="nav_about">About</a></li>
       <li><a href="#services" data-i18n="nav_services">Services</a></li>
       <li><a href="#brands" data-i18n="nav_brands">Brands</a></li>
+      <li><a href="#booking" data-i18n="nav_book">Book</a></li>
       <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
     </ul>
     <p>© <span id="yr"></span> <span data-i18n="brand2">Mohamed Talaat</span>. <span data-i18n="rights">All rights reserved.</span></p>
@@ -660,6 +702,17 @@ cat_graphic:"التصميم الجرافيكي",cat_print:"المطبوعات",c
 cd_graphic:"تصميمات الجرافيك والهويات البصرية والسوشيال ميديا.",cd_video:"المونتاج والموشن جرافيك.",cd_photo:"التصوير الفوتوغرافي وتصوير المنتجات.",cd_videography:"تصوير الإعلانات والفيديوهات التجارية.",
 cat:"القسم",brand:"البراند",
 });
+
+Object.assign(T.en,{nav_book:"Book",bk_t:"Book a session",bk_s:"Fill in the form and send it on WhatsApp. I will reply to confirm the details and the date.",
+bk_name:"Name",bk_phone:"Phone / WhatsApp",bk_service:"Service",bk_date:"Service date",bk_details:"Extra details",
+bk_send:"Send booking on WhatsApp",bk_pick:"Choose a service",bk_note:"The message opens in WhatsApp with your details filled in. You only press send.",
+bk_missing:"Please fill in:",bk_req_name:"name",bk_req_phone:"phone number",bk_req_service:"service",bk_req_date:"date",
+bk_msg:"New booking request from your website",bk_l_name:"Name",bk_l_phone:"Phone",bk_l_service:"Service",bk_l_date:"Date",bk_l_details:"Details"});
+Object.assign(T.ar,{nav_book:"احجز",bk_t:"احجز جلسة",bk_s:"املأ الفورم وابعته على واتساب، وأنا هرد عليك لتأكيد التفاصيل والموعد.",
+bk_name:"الاسم",bk_phone:"رقم التواصل",bk_service:"الخدمة",bk_date:"تاريخ الخدمة",bk_details:"تفاصيل إضافية",
+bk_send:"إرسال الحجز على واتساب",bk_pick:"اختر الخدمة",bk_note:"الرسالة هتفتح على واتساب وكل بياناتك جاهزة جوّاها، وأنت بتدوس إرسال بس.",
+bk_missing:"من فضلك اكمل:",bk_req_name:"الاسم",bk_req_phone:"رقم التواصل",bk_req_service:"الخدمة",bk_req_date:"التاريخ",
+bk_msg:"طلب حجز جديد من الموقع",bk_l_name:"الاسم",bk_l_phone:"رقم التواصل",bk_l_service:"الخدمة",bk_l_date:"التاريخ",bk_l_details:"التفاصيل"});
 
 let lang='en';
 try{lang=localStorage.getItem('lang')||'en'}catch(e){}
@@ -825,7 +878,7 @@ function renderTicker(){
 (function(){const _al=applyLang;applyLang=function(){_al();renderTicker()}})();
 /* ---------- brand media: photos & videos live in /media/<brand-id>/<category>/ ---------- */
 const REPO_OWNER='mohamedtalat1997-lgtm',REPO_NAME='mohamedtalat1997-lgtm.github.io',REPO_BRANCH='main';
-const BUILD='2026-12-28-2';
+const BUILD='2026-12-28-3';
 const MEDIA_KEY='mt-media-v2';
 const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
 let mediaReady=false;
@@ -1002,6 +1055,44 @@ loadLinks();
     location.replace(location.pathname+'?v='+encodeURIComponent(j.build));
   }).catch(function(){});
 })();
+
+/* ---------- booking: form -> ready WhatsApp message ---------- */
+const BK_WA='201110029224';
+function bkServices(){return ['s1','s2','s3','s4','s5'].map(function(k){return tr(k)})}
+function renderBooking(){
+  const sel=$('bkService');if(!sel)return;
+  const keep=sel.value;
+  sel.innerHTML='<option value="">'+esc(tr('bk_pick'))+'</option>'+bkServices().map(function(s){return '<option>'+esc(s)+'</option>'}).join('');
+  if(keep&&bkServices().indexOf(keep)>-1)sel.value=keep;
+}
+(function(){
+  const d=$('bkDate');if(!d)return;
+  const t=new Date(),p=function(n){return (n<10?'0':'')+n};
+  d.min=t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate());
+})();
+(function(){const _ab=applyLang;applyLang=function(){_ab();renderBooking()}})();
+function bkFmt(v){const p=String(v||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v}
+$('bkForm').onsubmit=function(e){
+  e.preventDefault();
+  const need=[['bkName','bk_req_name'],['bkPhone','bk_req_phone'],['bkService','bk_req_service'],['bkDate','bk_req_date']];
+  const miss=[];
+  need.forEach(function(f){
+    const el=$(f[0]),empty=!String(el.value||'').trim();
+    el.classList.toggle('miss',empty);
+    if(empty)miss.push(tr(f[1]));
+  });
+  const st=$('bkStatus');
+  if(miss.length){st.textContent=tr('bk_missing')+' '+miss.join('، ');return;}
+  const lines=[tr('bk_msg'),'',tr('bk_l_name')+': '+$('bkName').value.trim(),tr('bk_l_phone')+': '+$('bkPhone').value.trim(),
+    tr('bk_l_service')+': '+$('bkService').value,tr('bk_l_date')+': '+bkFmt($('bkDate').value)];
+  const det=$('bkDetails').value.trim();
+  if(det)lines.push(tr('bk_l_details')+': '+det);
+  st.textContent='';
+  const url='https://wa.me/'+BK_WA+'?text='+encodeURIComponent(lines.join('\n'));
+  /* a clicked anchor is not treated as a pop-up, so this still works where window.open is blocked */
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+  document.body.appendChild(a);a.click();a.remove();
+};
 
 applyLang();
 </script>
