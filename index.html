@@ -408,6 +408,20 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 @media(max-width:700px){.ticker-set span{font-size:14px}.ticker-track{animation-duration:45s}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
 
+/* brand page: three cards only — photo / video / print */
+.wt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px}
+.wt-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;min-height:158px;padding:22px 20px;border:1px solid var(--line);background:var(--soft);color:inherit;font:inherit;text-align:start;cursor:pointer;transition:transform .35s,border-color .35s,background .35s}
+.wt-card:not(:disabled):hover{transform:translateY(-4px);border-color:var(--ac);background:rgba(255,255,255,.11)}
+.wt-card:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.wt-t{font-size:22px;font-weight:800;line-height:1.2}
+.wt-n{position:absolute;top:18px;inset-inline-end:20px;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--ac)}
+.wt-go{font-size:15px;opacity:.55}
+.wt-card.is-soon{cursor:default;background:transparent;border-style:dashed;opacity:.75}
+.wt-soon{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--ac);color:var(--ac);padding:3px 8px}
+@media(max-width:820px){.wt-grid{grid-template-columns:1fr;gap:12px}.wt-card{min-height:0;flex-direction:row;align-items:center;justify-content:space-between}.wt-n{position:static;order:3}.wt-go{display:none}}
+.wt-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:0 0 16px}
+.wt-head .gal-h{margin:0}
+.wt-count{font-size:13px;opacity:.65}
 /* mixed photo+video gallery inside a brand */
 .gal .gv{margin:0 0 16px;break-inside:avoid}
 .gal .gv video{width:100%;display:block;background:#000}
@@ -655,6 +669,7 @@ const CATS=['graphic','print','video','photo','videography'];
 T.en.openon='Not playing? Open on';T.ar.openon='الفيديو مش شغال؟ افتحه على';
 T.en.cat_photo='Photo';T.en.cat_video='Video';T.en.cat_print='Print';
 T.ar.cat_photo='صور';T.ar.cat_video='فيديوهات';T.ar.cat_print='مطبوعات';
+T.en.wt_soon='soon';T.ar.wt_soon='قريبًا';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -679,7 +694,7 @@ function renderBrands(){
 
 /* ---------- world ---------- */
 const world=$('world'),wBody=$('wBody');
-let cur={brand:null};
+let cur={brand:null,type:null};
 const brandById=id=>BRANDS.find(b=>b.id===id);
 
 function setTheme(b){
@@ -689,7 +704,7 @@ function setTheme(b){
 }
 function openWorld(id,ev){
   const b=brandById(id);if(!b)return;
-  cur={brand:id};setTheme(b);
+  cur={brand:id,type:null};setTheme(b);
   let x=window.innerWidth/2,y=window.innerHeight/2;
   if(ev&&ev.clientX!=null&&(ev.clientX||ev.clientY)){x=ev.clientX;y=ev.clientY}
   else if(ev&&ev.currentTarget){const r=ev.currentTarget.getBoundingClientRect();x=r.left+r.width/2;y=r.top+r.height/2}
@@ -700,24 +715,55 @@ function openWorld(id,ev){
 }
 function closeWorld(){
   world.classList.remove('on');world.setAttribute('aria-hidden','true');document.documentElement.classList.remove('lock');
-  cur={brand:null};
+  cur={brand:null,type:null};
 }
 let lbList=[],lbIdx=0;
 
+/* ---------- brand page: three cards only (photo / video / print) ---------- */
+function typeBuckets(b){
+  const items=(b.gallery||[]).concat((linkMap[b.id]||[]).map(function(x){return Object.assign({},x,{type:'video'})}));
+  return CAT_ORDER.map(function(t){return {t:t,items:items.filter(function(x){return x.type===t})}});
+}
+function showType(t){
+  if(!cur.brand)return;
+  cur.type=t||null;
+  world.scrollTop=0;
+  render();
+}
 function render(){
   const b=brandById(cur.brand);if(!b)return;
-  $('wBack').textContent=tr('wback');
-  $('wBack').onclick=closeWorld;
+  const inType=!!cur.type;
+  $('wBack').textContent=inType?(tr('back_brand')+' '+L(b.name)):tr('wback');
+  $('wBack').onclick=inType?function(){showType(null)}:closeWorld;
   $('wCrumb').innerHTML=`<img src="${b.logo.src}" alt="" class="wc-logo" style="background:${b.logo.bg}"><span>${esc(L(b.name))}</span>`;
-  wBody.innerHTML=brandView(b);
+  wBody.innerHTML=inType?typeView(b,cur.type):brandView(b);
+  if(inType){wBody.classList.remove('in');void wBody.offsetWidth;wBody.classList.add('in')}
+  else{wBody.classList.remove('in')}
+  wBody.querySelectorAll('[data-type]').forEach(el=>el.onclick=()=>showType(el.dataset.type));
   wBody.querySelectorAll('[data-lb]').forEach(el=>el.onclick=()=>openLb(+el.dataset.lb));
 }
-
+function brandHero(b){
+  return `<div class="w-hero">
+      <div class="wh-logo${b.logo.cover?' cover':''}"><img src="${b.logo.src}" alt="${esc(L(b.name))}"></div>
+      <div class="wh-txt">
+        <p class="wh-k">${esc(tr('c_view'))}</p>
+        <h2>${esc(L(b.name))}</h2>
+        <p class="wh-tag">${esc(L(b.tag))}</p>
+      </div>
+    </div>`;
+}
 function brandView(b){
-  const items=(b.gallery||[]).concat((linkMap[b.id]||[]).map(function(x){return Object.assign({},x,{type:'video'})}));
-  const groups=CAT_ORDER.map(function(t){return {t:t,items:items.filter(function(x){return x.type===t})}}).filter(function(g){return g.items.length});
-  const ordered=groups.reduce(function(a,g){return a.concat(g.items)},[]);
-  lbList=ordered.filter(function(x){return x.img||x.embed});
+  const cards=typeBuckets(b).map(function(g){
+    const n=g.items.length,label=esc(tr('cat_'+g.t));
+    if(!n)return `<button type="button" class="wt-card is-soon" disabled aria-disabled="true"><span class="wt-t">${label}</span><span class="wt-soon">${esc(tr('wt_soon'))}</span></button>`;
+    return `<button type="button" class="wt-card" data-type="${g.t}"><span class="wt-n">${n}</span><span class="wt-t">${label}</span><span class="wt-go" aria-hidden="true">${lang==='ar'?'←':'→'}</span></button>`;
+  }).join('');
+  return brandHero(b)+`<div class="wt-grid">${cards}</div>`;
+}
+function typeView(b,t){
+  const g=typeBuckets(b).filter(function(x){return x.t===t})[0];
+  const items=g?g.items:[];
+  lbList=items.filter(function(x){return x.img||x.embed});
   let n=-1;
   const card=function(x){
     if(x.video)return `<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`;
@@ -728,19 +774,8 @@ function brandView(b){
     if(!x.embed)return `<figure class="gv"><a class="gvl${(x.cover||x.poster)?'':' noph'}" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</a>${cap(x)}</figure>`;
     return `<figure class="gv"><button type="button" class="gvl${(x.cover||x.poster)?'':' noph'}" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</button>${cap(x)}</figure>`;
   };
-  const html=groups.map(function(g){
-    return `<h3 class="gal-h">${esc(tr('cat_'+g.t))}</h3><div class="gal">${g.items.map(card).join('')}</div>`;
-  }).join('');
-  return `<div class="w-hero">
-      <div class="wh-logo${b.logo.cover?' cover':''}"><img src="${b.logo.src}" alt="${esc(L(b.name))}"></div>
-      <div class="wh-txt">
-        <p class="wh-k">${esc(tr('c_view'))}</p>
-        <h2>${esc(L(b.name))}</h2>
-        <p class="wh-tag">${esc(L(b.tag))}</p>
-        ${items.length?`<p class="wh-meta">${groups.map(function(g){return g.items.length+' '+tr('cat_'+g.t)}).join(' · ')}</p>`:''}
-      </div>
-    </div>
-    ${items.length?html:`<p class="w-empty">${esc(tr('soon'))}</p>`}`;
+  const head=`<div class="wt-head"><h3 class="gal-h">${esc(tr('cat_'+t))}</h3><span class="wt-count">${items.length} ${esc(tr(items.length===1?'work1':'works'))}</span></div>`;
+  return head+`<div class="gal">${items.map(card).join('')}</div>`;
 }
 
 /* ---------- lightbox ---------- */
@@ -790,7 +825,7 @@ function renderTicker(){
 (function(){const _al=applyLang;applyLang=function(){_al();renderTicker()}})();
 /* ---------- brand media: photos & videos live in /media/<brand-id>/<category>/ ---------- */
 const REPO_OWNER='mohamedtalat1997-lgtm',REPO_NAME='mohamedtalat1997-lgtm.github.io',REPO_BRANCH='main';
-const BUILD='2026-12-28-1';
+const BUILD='2026-12-28-2';
 const MEDIA_KEY='mt-media-v2';
 const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
 let mediaReady=false;
