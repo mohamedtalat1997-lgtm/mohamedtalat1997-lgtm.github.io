@@ -413,6 +413,11 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 .gal .gv video{width:100%;display:block;background:#000}
 .gal .gv figcaption{font-size:13px;padding:10px 12px;border-top:1px solid var(--line);opacity:.85}
 .gal .gi img{width:100%;display:block}
+.gal-h{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.62;margin:0 0 12px}
+.gal+.gal-h{margin-top:30px}
+.gal .gd{margin:0 0 16px;break-inside:avoid;border:1px solid var(--line);background:var(--soft)}
+.gal .gd a{display:block;padding:16px 14px;color:inherit;text-decoration:none;font-size:14px;line-height:1.4}
+.gal .gd-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.14em;background:var(--ac);color:var(--onac);padding:3px 6px;margin-inline-end:8px;vertical-align:1px}
 
 /* ---------- linked videos (YouTube / Facebook / Vimeo / Instagram) ---------- */
 .gvl{position:relative;display:block;width:100%;margin:0;padding:0;border:0;background:#0d0d0d;cursor:pointer;overflow:hidden;line-height:0;text-decoration:none}
@@ -648,6 +653,8 @@ const L=o=>typeof o==='string'?o:(o&&(o[lang]||o.en))||'';
 const tr=k=>(T[lang]&&T[lang][k])||k;
 const CATS=['graphic','print','video','photo','videography'];
 T.en.openon='Not playing? Open on';T.ar.openon='الفيديو مش شغال؟ افتحه على';
+T.en.cat_photo='Photo';T.en.cat_video='Video';T.en.cat_print='Print';
+T.ar.cat_photo='صور';T.ar.cat_video='فيديوهات';T.ar.cat_print='مطبوعات';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -707,16 +714,22 @@ function render(){
 }
 
 function brandView(b){
-  const items=(b.gallery||[]).concat(linkMap[b.id]||[]);
-  lbList=items.filter(x=>x.img||x.embed);
+  const items=(b.gallery||[]).concat((linkMap[b.id]||[]).map(function(x){return Object.assign({},x,{type:'video'})}));
+  const groups=CAT_ORDER.map(function(t){return {t:t,items:items.filter(function(x){return x.type===t})}}).filter(function(g){return g.items.length});
+  const ordered=groups.reduce(function(a,g){return a.concat(g.items)},[]);
+  lbList=ordered.filter(function(x){return x.img||x.embed});
   let n=-1;
-  const html=items.map(x=>{
+  const card=function(x){
     if(x.video)return `<figure class="gv"><video src="${x.video}" ${x.poster?`poster="${x.poster}"`:''} controls playsinline preload="metadata"></video><figcaption>${esc(L(x.title))}</figcaption></figure>`;
+    if(x.pdf)return `<figure class="gd"><a href="${x.pdf}" target="_blank" rel="noopener noreferrer"><span class="gd-tag">PDF</span>${esc(L(x.title))}</a></figure>`;
+    if(x.img)return `<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`;
     const inner=x=>`${(x.cover||x.poster)?`<img src="${esc(x.cover||x.poster)}" alt="" decoding="async" onerror="this.remove()">`:`<span class="gvl-ph" aria-hidden="true"></span>`}<span class="gvl-play" aria-hidden="true"></span><span class="gvl-tag">${esc(PLAT[x.kind]||x.kind||'video')}</span>`;
     const cap=x=>{const t=L(x.title);return t&&!/^\d{5,}$/.test(t.trim())?`<figcaption>${esc(t)}</figcaption>`:''};
     if(!x.embed)return `<figure class="gv"><a class="gvl${(x.cover||x.poster)?'':' noph'}" href="${esc(x.src)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</a>${cap(x)}</figure>`;
-    if(x.embed)return `<figure class="gv"><button type="button" class="gvl${(x.cover||x.poster)?'':' noph'}" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</button>${cap(x)}</figure>`;
-    return `<button type="button" class="gi" data-lb="${++n}"><img src="${x.img}" alt="${esc(L(x.title))}" loading="lazy"></button>`;
+    return `<figure class="gv"><button type="button" class="gvl${(x.cover||x.poster)?'':' noph'}" data-lb="${++n}" aria-label="${esc(L(x.title)||x.kind)}">${inner(x)}</button>${cap(x)}</figure>`;
+  };
+  const html=groups.map(function(g){
+    return `<h3 class="gal-h">${esc(tr('cat_'+g.t))}</h3><div class="gal">${g.items.map(card).join('')}</div>`;
   }).join('');
   return `<div class="w-hero">
       <div class="wh-logo${b.logo.cover?' cover':''}"><img src="${b.logo.src}" alt="${esc(L(b.name))}"></div>
@@ -724,10 +737,10 @@ function brandView(b){
         <p class="wh-k">${esc(tr('c_view'))}</p>
         <h2>${esc(L(b.name))}</h2>
         <p class="wh-tag">${esc(L(b.tag))}</p>
-        ${items.length?`<p class="wh-meta">${countLabel(items.length)}</p>`:''}
+        ${items.length?`<p class="wh-meta">${groups.map(function(g){return g.items.length+' '+tr('cat_'+g.t)}).join(' · ')}</p>`:''}
       </div>
     </div>
-    ${items.length?`<div class="gal">${html}</div>`:`<p class="w-empty">${esc(tr('soon'))}</p>`}`;
+    ${items.length?html:`<p class="w-empty">${esc(tr('soon'))}</p>`}`;
 }
 
 /* ---------- lightbox ---------- */
@@ -777,8 +790,8 @@ function renderTicker(){
 (function(){const _al=applyLang;applyLang=function(){_al();renderTicker()}})();
 /* ---------- brand media: photos & videos live in /media/<brand-id>/<category>/ ---------- */
 const REPO_OWNER='mohamedtalat1997-lgtm',REPO_NAME='mohamedtalat1997-lgtm.github.io',REPO_BRANCH='main';
-const BUILD='2026-12-26-4';
-const MEDIA_KEY='mt-media-v1';
+const BUILD='2026-12-28-1';
+const MEDIA_KEY='mt-media-v2';
 const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
 let mediaReady=false;
 
@@ -864,6 +877,15 @@ function prettyName(file){
   n=n.replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim();
   return n||String(file);
 }
+const CAT_ORDER=['photo','video','print'];
+const PDF_RE=/\.pdf$/i;
+/* the folder decides the type: media/<brand>/photo|video|print/<file>
+   files left loose in the brand folder keep the old guess: video by extension, else photo */
+function typeOf(seg,isVid,isPdf){
+  for(let i=1;i<seg.length-1;i++){const s=seg[i].toLowerCase();if(CAT_ORDER.indexOf(s)!==-1)return s}
+  if(isPdf)return 'print';
+  return isVid?'video':'photo';
+}
 function buildGallery(paths){
   const buckets={};
   paths.forEach(function(p){
@@ -875,30 +897,33 @@ function buildGallery(paths){
     if(!BRANDS.some(function(b){return b.id===id}))return;
     const base=seg[seg.length-1];
     if(!base||base.charAt(0)==='.'||/^readme/i.test(base)||/^manifest\.json$/i.test(base))return;
-    const isImg=IMG_RE.test(base),isVid=VID_RE.test(base);
-    if(!isImg&&!isVid)return;
+    const isImg=IMG_RE.test(base),isVid=VID_RE.test(base),isPdf=PDF_RE.test(base);
+    if(!isImg&&!isVid&&!isPdf)return;
+    const type=typeOf(seg,isVid,isPdf);
     if(!buckets[id])buckets[id]=[];
-    buckets[id].push({path:p,base:base,isImg:isImg,isVid:isVid});
+    buckets[id].push({path:p,base:base,type:type,isImg:isImg,isVid:isVid,isPdf:isPdf});
   });
   const g={};
   Object.keys(buckets).forEach(function(id){
     const files=buckets[id].slice().sort(function(a,b){
       return a.path.localeCompare(b.path,undefined,{numeric:true,sensitivity:'base'});
     });
-    const key=function(b){return b.replace(/\.[^.]+$/,'').toLowerCase()};
+    const key=function(f){return f.type+'/'+f.base.replace(/\.[^.]+$/,'').toLowerCase()};
     const imgs={},posterFor={},usedImg={},list=[];
-    files.forEach(function(f){if(f.isImg)imgs[key(f.base)]=f.path});
+    files.forEach(function(f){if(f.isImg)imgs[key(f)]=f.path});
     files.forEach(function(f){
       if(!f.isVid)return;
-      const po=imgs[key(f.base)];
+      const po=imgs[key(f)];
       if(po){posterFor[f.path]=po;usedImg[po]=1}
     });
     files.forEach(function(f){
       if(f.isVid){
         const po=posterFor[f.path];
-        list.push({title:prettyName(f.base),video:encodeURI(f.path),poster:po?encodeURI(po):undefined});
+        list.push({title:prettyName(f.base),type:f.type,video:encodeURI(f.path),poster:po?encodeURI(po):undefined});
+      }else if(f.isPdf){
+        list.push({title:prettyName(f.base),type:f.type,pdf:encodeURI(f.path)});
       }else if(f.isImg&&!usedImg[f.path]){
-        list.push({title:prettyName(f.base),img:encodeURI(f.path)});
+        list.push({title:prettyName(f.base),type:f.type,img:encodeURI(f.path)});
       }
     });
     g[id]=list;
