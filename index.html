@@ -466,7 +466,22 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 .bk-status{font-size:13px;color:var(--red);min-height:20px}
 .bk-note{max-width:640px;margin:16px auto 0;text-align:center;font-size:12px;color:var(--grey)}
 @media(max-width:640px){.bk{padding:20px}.bk .row{grid-template-columns:1fr}}
-.bk input,.bk select{width:100%;min-width:0;max-width:100%;height:54px;min-height:54px;box-sizing:border-box}</style>
+.bk input,.bk select{width:100%;min-width:0;max-width:100%;height:54px;min-height:54px;box-sizing:border-box}
+/* hero background video (added) */
+.hero{position:relative;overflow:hidden;background:#141210}
+.hero-bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.hero-bg video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.5}
+.hero > .wrap{position:relative;z-index:1}
+.hero h1,.hero h1 span{color:#fff}
+.hero .role{color:#f0ece7}
+.hero .lead{color:#ddd7d0}
+.hero .stats b{color:#fff}
+.hero .stats span{color:#cfc9c2}
+.hero .stats{border-color:rgba(255,255,255,.18)}
+.hero .btn:not(.red){color:#fff;border-color:#fff}
+.hero .btn:not(.red):hover{background:#fff;color:#141210}
+@media (prefers-reduced-motion:reduce){.hero-bg video{display:none}}
+</style>
 </head>
 <body>
 
@@ -490,6 +505,11 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 
 <main id="top">
 <section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <video id="heroLoop" muted loop playsinline preload="metadata" poster="./hero-loop-poster.jpg" disablepictureinpicture>
+      <source src="./hero-loop.mp4" type="video/mp4">
+    </video>
+  </div>
   <div class="wrap">
     <div>
       <h1><span data-i18n="h_first">Mohamed</span> <span style="color:#fff" data-i18n="h_last">Talaat</span></h1>
@@ -1108,6 +1128,23 @@ $('bkForm').onsubmit=function(e){
 })();
 
 applyLang();
+</script>
+<script>
+(function(){
+  var v=document.getElementById('heroLoop');
+  if(!v) return;
+  v.muted=true;
+  var mq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
+  function play(){ var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  function freeze(){ try{ v.pause(); }catch(e){}
+    if(v.readyState>=1){ try{ v.currentTime=3; }catch(e){} }
+    else { v.addEventListener('loadedmetadata',function(){ try{ v.currentTime=3; }catch(e){} },{once:true}); } }
+  function sync(){ if(mq&&mq.matches) freeze(); else play(); }
+  sync();
+  if(mq){ if(mq.addEventListener) mq.addEventListener('change',sync); else if(mq.addListener) mq.addListener(sync); }
+  document.addEventListener('visibilitychange',function(){ if(document.hidden){ try{ v.pause(); }catch(e){} } else sync(); });
+  v.addEventListener('canplay',function(){ if(!(mq&&mq.matches)) play(); },{once:true});
+})();
 </script>
 </body>
 </html>
