@@ -466,7 +466,25 @@ html[dir="rtl"] .pc-play:after{border-inline-start:0;border-inline-end:13px soli
 .bk-status{font-size:13px;color:var(--red);min-height:20px}
 .bk-note{max-width:640px;margin:16px auto 0;text-align:center;font-size:12px;color:var(--grey)}
 @media(max-width:640px){.bk{padding:20px}.bk .row{grid-template-columns:1fr}}
-.bk input,.bk select{width:100%;min-width:0;max-width:100%;height:54px;min-height:54px;box-sizing:border-box}</style>
+.bk input,.bk select{width:100%;min-width:0;max-width:100%;height:54px;min-height:54px;box-sizing:border-box}
+/* ===== v8: hero photo background ===== */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero:before{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:min(46%,700px);z-index:-2;
+ background-image:linear-gradient(to left,rgba(6,6,6,0) 42%,rgba(6,6,6,.42) 70%,rgba(6,6,6,.88) 92%,rgba(6,6,6,.97) 100%),linear-gradient(to top,rgba(6,6,6,.98) 0%,rgba(6,6,6,.55) 12%,rgba(6,6,6,0) 32%),url("hero-bg.jpg");
+ background-size:cover;background-position:center;background-repeat:no-repeat}
+html[dir="rtl"] .hero:before{background-image:linear-gradient(to right,rgba(6,6,6,0) 42%,rgba(6,6,6,.42) 70%,rgba(6,6,6,.88) 92%,rgba(6,6,6,.97) 100%),linear-gradient(to top,rgba(6,6,6,.98) 0%,rgba(6,6,6,.55) 12%,rgba(6,6,6,0) 32%),url("hero-bg.jpg")}
+.hero .portrait{display:none}
+.hero h1{text-shadow:0 4px 30px rgba(0,0,0,.55)}
+.hero .stats{background:rgba(5,5,5,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.14)}
+.hero .stats div{border-color:rgba(255,255,255,.14)}
+@media(max-width:860px){
+ .hero:before{inset:0 0 auto;width:auto;height:min(66vw,420px);
+  background-image:linear-gradient(to bottom,rgba(6,6,6,.12) 0%,rgba(6,6,6,0) 42%,rgba(6,6,6,.7) 80%,#060606 100%),url("hero-bg.jpg");
+  background-size:cover;background-position:center 10%}
+ .hero>.wrap:first-child{padding-top:calc(min(66vw,420px) - 26px)}
+ .hero .stats{background:rgba(5,5,5,.8)}
+}
+</style>
 </head>
 <body>
 
@@ -878,7 +896,7 @@ function renderTicker(){
 (function(){const _al=applyLang;applyLang=function(){_al();renderTicker()}})();
 /* ---------- brand media: photos & videos live in /media/<brand-id>/<category>/ ---------- */
 const REPO_OWNER='mohamedtalat1997-lgtm',REPO_NAME='mohamedtalat1997-lgtm.github.io',REPO_BRANCH='main';
-const BUILD='2026-12-28-4';
+const BUILD='2027-01-01-1';
 const MEDIA_KEY='mt-media-v2';
 const IMG_RE=/\.(jpe?g|png|webp|gif|avif)$/i,VID_RE=/\.(mp4|webm|mov|m4v)$/i;
 let mediaReady=false;
